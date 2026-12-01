@@ -27,6 +27,7 @@ class Emacs < Formula
 
   def install
     args = %W[
+      --disable-acl
       --disable-silent-rules
       --disable-xattr
       --enable-locallisppath=#{HOMEBREW_PREFIX}/share/emacs/site-lisp
@@ -69,6 +70,7 @@ class Emacs < Formula
 
   service do
     run [opt_bin/"emacs", "--fg-daemon"]
+    environment_variables PATH: std_service_path_env
     keep_alive true
   end
 
@@ -92,5 +94,10 @@ class Emacs < Formula
     end
 
     assert_equal "t", shell_output("#{emacs} --eval=\"(print (native-comp-available-p))\"").strip
+    assert_equal "t", shell_output(
+      "#{emacs} --eval=\"(progn (require 'comp) " \
+      "(print (subr-native-elisp-p (native-compile (lambda (x) (+ x 1))))))\"",
+    ).strip
+    assert_equal "t", shell_output("#{emacs} --eval=\"(print (featurep 'tty-child-frames))\"").strip
   end
 end
